@@ -147,9 +147,10 @@
         break-inside: avoid;
         margin-bottom: 12px !important;
       }
-      header {
-        background: #064e3b !important;
-        color: #ffffff !important;
+      header,
+      .header-main {
+        display: none !important;
+        position: static !important;
       }
       .suf-track {
         border: 1px solid #64748b !important;
@@ -793,6 +794,11 @@
 
         <!-- Coluna Direita: Resultados Calculados de Solo -->
         <div class="lg:col-span-7 space-y-5">
+          <!-- Cabeçalho exclusivo para Impressão (Solo) -->
+          <div class="hidden print-only border-b-2 border-agro-800 pb-3 mb-4">
+            <h2 class="text-xl font-bold text-agro-950">LAUDO DE INTERPRETAÇÃO DE SOLO - AGRONUTRI LAB</h2>
+            <p id="print-solo-meta" class="text-sm text-slate-700 mt-1"></p>
+          </div>
           <!-- KPIs de Complexo de Troca -->
           <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between mb-3">
@@ -2135,6 +2141,11 @@
         : `<strong>Manejo de Alta Carga:</strong> Parcelar N e K₂O em <strong>4 coberturas</strong> (Out, Dez, Jan, Mar) para evitar lixiviação e salinização. Aplicar P₂O₅, Boro e Zinco via solo na 1ª parcela (Out/Nov) e complementar micros via foliar.`;
 
       document.getElementById('npk-management-note').innerHTML = parcelamentoText;
+
+      const printSoloMeta = document.getElementById('print-solo-meta');
+      if (printSoloMeta) {
+        printSoloMeta.textContent = `Talhão: ${s.talhao} | Profundidade: ${s.prof} cm | Argila: ${s.argila}% | P-rem: ${s.prem || '-'} mg/L | Meta: ${s.prod} sc/ha`;
+      }
 
       return mData;
     }
