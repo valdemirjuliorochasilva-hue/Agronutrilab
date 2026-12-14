@@ -147,10 +147,9 @@
         break-inside: avoid;
         margin-bottom: 12px !important;
       }
-      header,
-      .header-main {
-        display: none !important;
-        position: static !important;
+      header {
+        background: #064e3b !important;
+        color: #ffffff !important;
       }
       .suf-track {
         border: 1px solid #64748b !important;
@@ -794,11 +793,6 @@
 
         <!-- Coluna Direita: Resultados Calculados de Solo -->
         <div class="lg:col-span-7 space-y-5">
-          <!-- Cabeçalho exclusivo para Impressão (Solo) -->
-          <div class="hidden print-only border-b-2 border-agro-800 pb-3 mb-4">
-            <h2 class="text-xl font-bold text-agro-950">LAUDO DE INTERPRETAÇÃO DE SOLO - AGRONUTRI LAB</h2>
-            <p id="print-solo-meta" class="text-sm text-slate-700 mt-1"></p>
-          </div>
           <!-- KPIs de Complexo de Troca -->
           <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between mb-3">
@@ -1284,7 +1278,7 @@
           S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.6,  min: 1.8,  max: 2.5,  high: 3.0 },
           B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 45,  min: 50,   max: 80,   high: 100 },
           Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 12,  min: 15,   max: 25,   high: 35 },
-          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 150,  high: 220 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 150,  high: 180 },
           Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 45,  min: 50,   max: 120,  high: 180 },
           Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 8,   min: 10,   max: 20,   high: 35 }
         }
@@ -1305,7 +1299,7 @@
           S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.8,  min: 2.0,  max: 2.7,  high: 3.2 },
           B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 50,  min: 60,   max: 85,   high: 110 },
           Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 15,  min: 18,   max: 28,   high: 38 },
-          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 65,  min: 75,   max: 155,  high: 225 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 65,  min: 75,   max: 155,  high: 185 },
           Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 50,  min: 55,   max: 125,  high: 185 },
           Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 10,  min: 12,   max: 22,   high: 36 }
         }
@@ -1326,7 +1320,7 @@
           S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.3,  min: 1.5,  max: 2.1,  high: 2.6 },
           B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 42,  min: 50,   max: 75,   high: 95 },
           Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 10,  min: 12,   max: 22,   high: 32 },
-          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 180,  high: 250 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 180,  high: 200 },
           Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 45,  min: 50,   max: 150,  high: 210 },
           Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 8,   min: 10,   max: 22,   high: 35 }
         }
@@ -1590,6 +1584,10 @@
         if (v.P && v.Zn && ((v.P * 1000) / v.Zn) > 120) {
           diagnostics.push(`🔸 <strong>Relação P/Zn Alta (${Math.round((v.P * 1000) / v.Zn)} &gt; 120):</strong> Fósforo elevado reduzindo a disponibilidade fisiológica de Zinco. Reforçar Zn via foliar (Sulfato ou Quelato de Zn).`);
         }
+        if ((classifications.Fe && classifications.Fe.status === 'Excesso / Toxidez') || (v.Fe && v.Mn && (v.Fe / v.Mn) > 2.0)) {
+          const feMnStr = (v.Fe && v.Mn) ? ` (Fe/Mn = ${(v.Fe / v.Mn).toFixed(2)} &gt; 2,0)` : '';
+          diagnostics.push(`🔸 <strong>Excesso de Ferro / Antagonismo com Manganês${feMnStr}:</strong> Níveis elevados de Fe (${v.Fe} mg/kg) podem inibir a absorção e atuação fisiológica do Manganês (Mn). Evitar fontes com Fe e monitorar sintomas de deficiência induzida de Mn.`);
+        }
       }
 
       if (diagnostics.length === 0) {
@@ -1654,6 +1652,10 @@
         }
         if (v.P && v.Zn && ((v.P * 1000) / v.Zn) > 120) {
           notes.push(`Relação P/Zn Alta (${Math.round((v.P * 1000) / v.Zn)} > 120): Reforçar Zn via foliar (Sulfato ou Quelato de Zn).`);
+        }
+        if ((classifications.Fe && classifications.Fe.status === 'Excesso / Toxidez') || (v.Fe && v.Mn && (v.Fe / v.Mn) > 2.0)) {
+          const feMnStr = (v.Fe && v.Mn) ? ` (Fe/Mn = ${(v.Fe / v.Mn).toFixed(2)} > 2,0)` : '';
+          notes.push(`Excesso de Ferro / Antagonismo com Manganês${feMnStr}: Níveis elevados de Fe (${v.Fe} mg/kg) podem inibir a absorção e atuação de Mn. Evitar fontes com Fe.`);
         }
       }
       return notes.length > 0 ? notes.join(' | ') : 'Sem dados suficientes para parecer técnico.';
@@ -2141,11 +2143,6 @@
         : `<strong>Manejo de Alta Carga:</strong> Parcelar N e K₂O em <strong>4 coberturas</strong> (Out, Dez, Jan, Mar) para evitar lixiviação e salinização. Aplicar P₂O₅, Boro e Zinco via solo na 1ª parcela (Out/Nov) e complementar micros via foliar.`;
 
       document.getElementById('npk-management-note').innerHTML = parcelamentoText;
-
-      const printSoloMeta = document.getElementById('print-solo-meta');
-      if (printSoloMeta) {
-        printSoloMeta.textContent = `Talhão: ${s.talhao} | Profundidade: ${s.prof} cm | Argila: ${s.argila}% | P-rem: ${s.prem || '-'} mg/L | Meta: ${s.prod} sc/ha`;
-      }
 
       return mData;
     }
